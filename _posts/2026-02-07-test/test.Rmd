@@ -1,0 +1,111 @@
+---
+title: "Measuring Voting Equality Across the UK Countries"
+description: |
+  Do Scottish voters have a higher 'voting power' than English voters? 
+  Measuring voting power across the UK Countries. 
+author:
+  - name: Eben McCarthy
+date: 02-07-2026
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+How equal are the UK countries when voting? Does England, Scotland, Wales, or Northern Ireland have the most voting power? Using data from the UK Parliament, we can use graphs to understand the quality of constituencies, and statistics to determine which country has the most voting power. 
+
+```{r echo=FALSE}
+
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+
+
+uk_csv <- "https://electionresults.parliament.uk/general-elections/6/candidacies.csv"
+uk_raw <- readr::read_csv(uk_csv, show_col_types = FALSE)
+names(uk_raw) <- names(uk_raw) %>% tolower() %>% str_replace_all("\\s+", "_")
+uk1 <- uk_raw %>% 
+  filter(!`election_is_by-election`)
+
+uk2 <- uk1 %>%
+  select(
+    constituency = constituency_name,
+    country      = country_name,
+    valid_votes  = candidate_vote_count,
+    electorate   = electorate
+  )
+
+uk3 <- uk2 %>%
+  group_by(country, constituency) %>%
+  summarise(
+    valid_votes = sum(valid_votes, na.rm = TRUE),
+    electorate  = max(electorate, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+uk <- uk3 %>%
+  mutate(turnout_registered = 100 * valid_votes / electorate) %>%
+  filter(is.finite(turnout_registered), electorate > 0)
+
+
+```
+
+
+
+
+
+now the graph 
+
+```{r plot, eval=TRUE, echo=FALSE}
+
+
+overall_mean <- mean(uk$valid_votes)
+ ggplot(uk, aes(x = valid_votes,)) +
+  geom_density (aes(y=after_stat(density)*100000), fill = "steelblue", alpha = 0.7, ) + 
+   # multiplied by 100000 to make the y axis easier to read
+  geom_vline(xintercept = overall_mean, 
+             color = "red", linetype = "dashed", linewidth = 1) +
+  facet_wrap(~ country, ncol = 2) +
+  labs(
+    title = "Density of UK Constituencies Country",
+    subtitle = "Red line shows overall UK mean",
+    x = "Number of Valid Votes",
+    y = "Density of Constituencies (multiplied by 100,000)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    strip.text = element_text(face = "bold")
+  )
+```
+
+The above graph demonstrates that Northern Irish constituencies are the most equal in size, as the variation and range of constituency sizes are tight. On the other hand, Scottish constituencies are the least equal for voting power. This can be caused because of the density of the constituency as well as their demographics. The population densities of the countries may factor the number of voters per constituency, as more rural areas may produce smaller sized constituencies, while very dense constituencies would be larger. This shows that each of the countries differ in equality of constituency, which may impact the election outcomes as it may be easier for some MPs to be elected than others because of the constituency they run in. 
+
+
+While the graph can show us the equality of the constituencies in each UK country, looking at the numbers may give us a clearer picture of which country may have a higher voting power. 
+
+
+```{r plot3, eval=TRUE}
+size_summary <- uk %>%
+  group_by(country) %>%
+  summarise(
+    mean_votes = mean(valid_votes),
+    median_votes = median(valid_votes),
+    sd_votes = sd(valid_votes),
+    n_constituencies = n(),
+    min_votes = min(valid_votes),
+    max_votes = max(valid_votes),
+    .groups = "drop", 
+  ) %>%
+  arrange(desc(mean_votes))
+
+size_summary
+```
+
+When looking at the statistics, the mean votes and standard deviation are the most useful for measuring inequality in the UK. The lower the mean votes that a country has, the more power voters get with influencing their election. The lower standard deviation ensures that the distributions spread is tighter, meaning that they are closer to the mean. Voters in Wales have the most voter power in the UK because of the lowest mean votes combined with a smaller standard deviation than Scotland, the country with the second lowest mean. This shows that Welsh constituencies has the highest voting power. 
+
+
+
+
+
+
+

@@ -1,0 +1,19 @@
+[
+  {
+    "path": "posts/2026-02-07-test/",
+    "title": "Measuring Voting Equality Across the UK Countries",
+    "description": "Do Scottish voters have a higher 'voting power' than English voters? \nMeasuring voting power across the UK Countries.",
+    "author": [
+      {
+        "name": "Eben McCarthy",
+        "url": {}
+      }
+    ],
+    "date": "2026-02-07",
+    "categories": [],
+    "contents": "\nHow equal are the UK countries when voting? Does England, Scotland, Wales, or Northern Ireland have the most voting power? Using data from the UK Parliament, we can use graphs to understand the quality of constituencies, and statistics to determine which country has the most voting power.\n\n\n\nnow the graph\n\n\n\nThe above graph demonstrates that Northern Irish constituencies are the most equal in size, as the variation and range of constituency sizes are tight. On the other hand, Scottish constituencies are the least equal for voting power. This can be caused because of the density of the constituency as well as their demographics. The population densities of the countries may factor the number of voters per constituency, as more rural areas may produce smaller sized constituencies, while very dense constituencies would be larger. This shows that each of the countries differ in equality of constituency, which may impact the election outcomes as it may be easier for some MPs to be elected than others because of the constituency they run in.\nWhile the graph can show us the equality of the constituencies in each UK country, looking at the numbers may give us a clearer picture of which country may have a higher voting power.\n\n\nsize_summary <- uk %>%\n  group_by(country) %>%\n  summarise(\n    mean_votes = mean(valid_votes),\n    median_votes = median(valid_votes),\n    sd_votes = sd(valid_votes),\n    n_constituencies = n(),\n    min_votes = min(valid_votes),\n    max_votes = max(valid_votes),\n    .groups = \"drop\", \n  ) %>%\n  arrange(desc(mean_votes))\n\nsize_summary\n\n# A tibble: 4 × 7\n  country  mean_votes median_votes sd_votes n_constituencies min_votes\n  <chr>         <dbl>        <dbl>    <dbl>            <int>     <dbl>\n1 England      44743.        45255    5610.              543     29033\n2 Norther…     43324.        43102    3536.               18     38358\n3 Scotland     42365.        42484    6561.               57     13528\n4 Wales        41221.        41059    4908.               32     29922\n# ℹ 1 more variable: max_votes <dbl>\n\nWhen looking at the statistics, the mean votes and standard deviation are the most useful for measuring inequality in the UK. The lower the mean votes that a country has, the more power voters get with influencing their election. The lower standard deviation ensures that the distributions spread is tighter, meaning that they are closer to the mean. Voters in Wales have the most voter power in the UK because of the lowest mean votes combined with a smaller standard deviation than Scotland, the country with the second lowest mean. This shows that Welsh constituencies has the highest voting power.\n\n\n\n",
+    "preview": "posts/2026-02-07-test/test_files/figure-html5/plot-1.png",
+    "last_modified": "2026-02-07T19:30:08+00:00",
+    "input_file": {}
+  }
+]

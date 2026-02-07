@@ -1,0 +1,12 @@
+---
+title: "About Me"
+description: |
+  I am a final year Politics and International Relations student at the University of Essex. 
+  In the coming years, I hope to get a master's degree focusing on IR, and further work in the public sector. 
+  I have particular interests in studying Eastern Europe, both the Balkans and Baltics, and International Security. 
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+

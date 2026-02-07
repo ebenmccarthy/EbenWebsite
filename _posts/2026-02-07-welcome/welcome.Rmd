@@ -1,0 +1,10 @@
+Hello! 
+
+This is me testing the blog 
+
+```{r}
+hello <- 1+1
+print(hello)
+
+
+```

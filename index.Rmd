@@ -1,0 +1,17 @@
+---
+title: "Eben McCarthy"
+image: "EbenHiking.jpeg"
+links:
+  - label: LinkedIn
+    url: "https://www.linkedin.com/in/ebenmccarthy"
+  - label: GitHub
+    url: "https://github.com/ebenmccarthy/"
+site: distill::distill_website
+output:
+  postcards::jolla
+theme: postcards.css
+---
+ 
+I am currently a final year Politics and IR student at the University of Essex.
+Outside of university, I enjoy going on long walks, listening to music, 
+travelling, and finding the best everything bagels outside the US.
