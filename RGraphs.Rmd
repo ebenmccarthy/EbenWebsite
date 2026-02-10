@@ -1,4 +1,4 @@
 ---
-title: "Work in R"  # any name you want here
+title: "R Work"  # any name you want here
 listing: posts 
 ---
