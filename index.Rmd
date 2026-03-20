@@ -6,6 +6,8 @@ links:
     url: "https://www.linkedin.com/in/ebenmccarthy"
   - label: GitHub
     url: "https://github.com/ebenmccarthy/"
+  - label: Email
+    url: mailto:em22445@essex.ac.uk
 site: distill::distill_website
 output:
   postcards::jolla
