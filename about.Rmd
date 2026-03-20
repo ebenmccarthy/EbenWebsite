@@ -1,12 +1,22 @@
 ---
 title: "About Me"
 description: |
-  I am a final year Politics and International Relations student at the University of Essex. 
-  In the coming years, I hope to get a master's degree focusing on IR, and further work in the public sector. 
-  I have particular interests in studying Eastern Europe, both the Balkans and Baltics, and International Security. 
+  I am a final year Politics and International Relations student at the University of Essex. Next year, I will start my Master's degree at Leiden University, studying International Relations, with a focus on European Union studies. After education, I aim to work in the public sector, particularly focusing on the Eastern European, Balkan, and Baltic regions. 
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
+## Experience
+
+### Education
+* University of Essex, Colchester, UK, 2022-2026
+  + BSc Politics and International Relations (with Placement Year)
+  + Extracurriculars: Lighting Designer and Operator for the Essex Theatre Arts Society
+
+### Professional Experience
+* FleishmanHillard EU (Research Executive) - Brussels, Belgium, September 2024 - June 2025
+  + Focused on EU digital and tech policy in the financial services team. 
+  + Followed developments in the European Parliament, Commission and Council.
+  
