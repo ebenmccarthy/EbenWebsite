@@ -135,7 +135,8 @@ sentiment_speech <- sentiment(get_sentences(speeches_corpus))
 sentiment_speech
 ```
 
-I broke the speech up into sentences in order to have a wide sample to analyse.
+I broke the speech up into sentences in order to have a wide sample to analyse. 
+Here is a test.
 
 ```{r, echo=FALSE}
 # Returns: element_id, sentence_id, word_count, sentiment
