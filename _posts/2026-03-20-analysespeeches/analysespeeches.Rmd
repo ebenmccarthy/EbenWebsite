@@ -252,7 +252,7 @@ summary(nb_model_bool)
 ```
 The above matrix adds some more complexity, what differs from the previous model is it is a multinomial distribution, and is a Boolean distribution, which wights words based on if they appear or not, rather than their frequency. 
 
-Finally, we can use a Bernoulli Naive Bayes model. While this is best at short sentences and speeches, we can use this to look at concession speeches. This focuses on term occurrences, rather than frequency, but also can show the absence of certain terms. 
+Finally, we can use a Bernoulli Naive Bayes model. While this is best at short sentences and speeches, we can use this to look at concession speeches. This focuses on term occurrences, rather than frequency, but also can show the absence of certain terms.
 
 
 ```{r}
