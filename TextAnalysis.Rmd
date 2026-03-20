@@ -1,0 +1,280 @@
+---
+title: "Text Analysis: Presidential Consession Speeches"
+description: |
+  What sentiments are given on presidentia consession speeches? What kind of language do they use? Can we make predictions on what will be said? 
+author:
+  - name: Eben McCarthy
+date: 03-19-2026
+output:
+  distill::distill_article:
+    self_contained: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(quanteda)
+library(readtext)
+library(ggplot2)
+library(ggthemes)
+library(quanteda.textmodels)
+library(stringr)
+library(car)
+library(carData)
+library(dplyr)
+library(patchwork)
+
+```
+
+## Getting the data
+
+In this post, I will analyse data from concession speeches given by losing presidential candidates following their loss. In order to analyse the data, I will load 19 presidential concession speeches as a 'corpus' to analyse.
+
+```{r, echo=FALSE}
+speeches <- readtext("Concession Speeches/*.txt")  #astrix means take everything
+#speeches
+speeches_corpus <- corpus(speeches) # Corpus collection of documents
+#speeches_corpus
+
+#as.character(speeches_corpus[4]) # HILLARY CLINTON
+
+#typeof(speeches_corpus)
+
+summary(speeches_corpus) # overview information 
+```
+
+This output shows the file names, which include the candidate's last name, election year, and political party (D= Democrat, R= Republican). The types column shows the number of unique words in the file, while tokens shows the number of words, and sentences shows the number of sentences in the speech.
+
+In order to better visualize the data, we can use the information from the file names to better categorise the data.
+
+```{r, echo=FALSE}
+
+nms <-names(speeches_corpus)
+nms
+speeches_corpus$Dates  <- paste(as.numeric(gsub('[^[:digit:]]','', names(speeches_corpus)))) # Get dates
+speeches_corpus$Party <- str_sub(nms, start= -5, -5) # Get Party ID from file object, fifth from end
+speeches_corpus$PNames <- str_sub(nms, end = -12) #Get Name
+summary(speeches_corpus)
+
+
+
+```
+
+## Speech Length
+
+An interesting observation from the above chart can look like there is a trend that the number of words and sentences in concession speeches have increased over time. We can plot this using ggplot to better show this potential relationship.
+
+```{r, echo=FALSE}
+num_sentences <- nsentence(speeches_corpus)
+num_words <- ntoken(speeches_corpus)
+Dates <- as.numeric(gsub('[^[:digit:]]','', nms))
+wordspeech <- data.frame(Dates = Dates, Sentances = num_sentences)
+wordcountspeech <- data.frame(Dates = Dates, Words = num_words)
+
+sentanceplot <- ggplot(data = wordspeech, aes(x=Dates, y=Sentances, group=1)) + geom_point() + geom_smooth(se=FALSE) + theme_hc()
+wordplot <- ggplot(data = wordcountspeech, aes(x=Dates, y=Words, group=1)) + geom_point() + geom_smooth(se=FALSE)+ theme_hc()
+
+sentanceplot+wordplot
+
+```
+
+The above graphs shows an overall increase in the number of words and sentences in political concession speeches. However, there has been a decline in recent years. The largest speech was given in 2004 by candidate John Kerry.
+
+## Top Words of Concession Speeches
+
+Now, we can look at the top words used in concession speeches to see what losing candidates generally say in their concession speeches. In order to best see the data, the numbers, punctuation, and stopwords have been removed in later analysis.
+
+```{r, echo=FALSE}
+
+# Text analysis with top words
+
+tokens_speeches_nonum <- tokens(speeches_corpus, remove_punct=T, remove_number=T)
+toks_ngram_two <- tokens_ngrams(tokens_speeches_nonum, n = 2)
+head(toks_ngram_two[[1]], 30)
+
+#toks_ngram_one <- tokens_ngrams(tokens_speeches_nonum, n = 1)
+#head(toks_ngram_one[[1]], 30)
+```
+
+Without removing stopwords, looking at the most common two-word phrases used in speeches can show some interesting results. Notably, phrases like 'my congratulations,' 'election_november,' 'informed_me,' and 'extend_my' are in the top thirty results. This can generally show the moods and attitudes used in these speeches.
+
+```{r, echo=FALSE}
+#stopwords("english")
+
+speeches_no_stopwords <- tokens(speeches_corpus, remove_punct = TRUE, remove_numbers = TRUE) |>
+  tokens_remove(stopwords("en")) |>
+  dfm()
+#speeches_no_stopwords
+
+no_stopwords_weighted <- dfm_tfidf(speeches_no_stopwords)
+topfeatures(no_stopwords_weighted)
+topfeatures(speeches_no_stopwords)
+
+```
+
+After removing stopwods, we can use the 'topfeatures' function to look at how common some of these words are used. I both looked at the function when the words are both weighted and unweighted. The weighted text measures the importance of a word in the context of the political speeches. The unweighted 'topfeatures' shows the the prevalence of words in the barrel of speeches.
+
+Interestingly, the unwighted text has 'thank' as a top word, along with 'country,' and 'us/america.' This can demonstrate how speeches are less politically charged, and has a united tone.
+
+## Measuring Sentiment
+
+Now, we can measure the sentiment of the political speeches as a whole, in order to see the overall mood of each speech. To do so, I used the [sentimentr](http://example.com) package. I found this package while researching online, and it best fit because it has a large dictionary that also takes valence shifters into account.
+
+```{r, echo=FALSE}
+
+#install.packages("sentimentr")
+library(sentimentr)
+library(dplyr)
+
+# Analyse with sentence splitting
+sentiment_speech <- sentiment(get_sentences(speeches_corpus))
+
+# View results
+sentiment_speech
+```
+
+I broke the speech up into sentences in order to have a wide sample to analyse.
+
+```{r, echo=FALSE}
+# Returns: element_id, sentence_id, word_count, sentiment
+
+violin_sentiment <- ggplot(data = sentiment_speech, aes(x=element_id, y=sentiment)) +  geom_violin()
+violin_sentiment
+
+```
+
+The above violin plot demonstrates that the sentiment of the political speeches are overall neutral or positive. In a concession speech, even though it addresses a candidate losing an election, does not have an overly-negative sentiment attached to it when analysing with the sentimentr package.
+
+However, what is interesting with the sentimentr package, it has an ['emotion'](https://www.rdocumentation.org/packages/sentimentr/versions/2.9.0/topics/emotion) function, which attempts to analyse the emotion of each sentence.
+
+```{r, echo=FALSE}
+
+emotion_speeches <- emotion(speeches_corpus, drop.unused.emotions = FALSE)
+emotion_speeches <- emotion_speeches %>% 
+  filter(emotion_count != 0)
+
+emotion_speeches <- emotion_speeches %>% # organising by overall sum count to fit in a graph
+  group_by(emotion_type) %>%
+  summarise(total = sum(emotion_count)) %>%
+  arrange(desc(total))
+
+
+emotion_speeches
+
+ggplot(emotion_speeches, aes(x=reorder(emotion_type, -total), y=total, fill=emotion_type)) + geom_bar(stat= "identity") + labs(
+  title= "Common Emotions in Consession Speeches", 
+  x= "Emotion Type",
+  y= "Title"
+) + 
+  theme_minimal() +
+  theme (axis.text.x = element_text(angle = 20, hjust =0.5 ), legend.position = "none")
+  
+
+
+```
+
+Interestingly, this package allows us to see that the most common emotion felt in concession speeches is 'trust,' which is important when it is coming from a losing political candidate. However, the model may incorrectly identify some emotions as joy when broken down by sentence. There is some anger and sadness, but overall, the speeches convey trust.
+
+## Machine Learning
+
+Finally, we can use machine learning to find some interesting findings applying machine learning techniques to our data.
+
+```{r}
+#machine learning 
+
+speeches_paragraph <- corpus_reshape(speeches_corpus, to = "paragraphs", use_docvars = TRUE)
+summary(speeches_paragraph)
+
+table(speeches_paragraph$Party)
+prop.d <- 157/337
+prop.r <- 1-prop.d
+prop.d 
+prop.r 
+
+```
+
+The code above shows the balance of political parties in our dataset. Because the data is slightly weighted towards republicans, it may effect later results.
+
+```{r, echo=FALSE}
+speech_tokens <- tokens(speeches_paragraph, remove_punct = TRUE, remove_symbols = TRUE, split_hyphens = TRUE, remove_numbers = TRUE) 
+speeches_clean <- tokens_wordstem(speech_tokens)
+speeches_clean <- tokens_remove(speeches_clean, pattern = c("applpaus", "applause"))
+speeches_clean <- tokens_select(speeches_clean, c("*st", "*th", "*rd"), selection = "remove")
+speeches_clean <- dfm(speeches_clean)
+speeches_clean <- dfm_remove(speeches_clean,
+                      stopwords("english"))
+speeches_clean <- speeches_clean[, order(featnames(speeches_clean))]
+
+
+Concession_dfm_train <- speeches_clean[1:268, ] #80% of total observations
+Concession_dfm_test <- speeches_clean[269:337, ] #20% of total observations
+Concession_train_labels <- speeches_paragraph$Party[1:268]
+Concession_test_labels <- speeches_paragraph$Party[269:337]
+Concession_dfm_train
+Concession_train_labels[1:10]
+```
+
+
+```{r, echo=FALSE}
+nb_model <- textmodel_nb(Concession_dfm_train, docvars(Concession_dfm_train, "Party"))
+summary(nb_model)
+
+dfmat_matched <- dfm_match(Concession_dfm_test, features = featnames(Concession_dfm_train)) #forcing keeping only features
+actual_class <- dfmat_matched$Party
+predicted_class <- predict(nb_model, newdata = dfmat_matched)
+tab_class <- table(predicted_class, actual_class)
+tab_class
+
+```
+
+The above shows us some information,
+
+```{r}
+library(caret)
+cfm <- confusionMatrix(tab_class, mode="everything")
+
+speeches_clean_bool <- dfm_weight(speeches_clean, scheme = "boolean") # recode all non-zero counts as 1
+
+
+Concession_dfm_bool_train <- speeches_clean_bool[1:268, ] #80% of total observations
+Concession_dfm_bool_test <- speeches_clean_bool[269:337, ] #20% of total observations
+
+
+Concession_train_labels <- speeches_paragraph$Party[1:268]
+Concession_test_labels <- speeches_paragraph$Party[269:337]
+
+nb_model_bool <- textmodel_nb(Concession_dfm_bool_train, docvars(Concession_dfm_train, "Party"), distribution = "multinomial")
+#
+summary(nb_model_bool)
+```
+
+
+```{r}
+dfmat_matched <- dfm_match(Concession_dfm_bool_test, features = featnames(Concession_dfm_bool_train)) #forcing keeping only features
+
+actual_class <- dfmat_matched$Party
+predicted_class <- predict(nb_model_bool, newdata = dfmat_matched)
+
+tab_class <- table(predicted_class, actual_class)
+
+cfm <- confusionMatrix(tab_class, mode="everything")
+
+nb_model_bern <- textmodel_nb(Concession_dfm_bool_train, docvars(Concession_dfm_train, "Party"), distribution = "Bernoulli")
+summary(nb_model_bern)
+```
+
+```{r, echo=FALSE}
+dfmat_matched <- dfm_match(Concession_dfm_bool_test, features = featnames(Concession_dfm_bool_train)) #forcing keeping only features
+
+actual_class <- dfmat_matched$Party
+predicted_class <- predict(nb_model_bern, newdata = dfmat_matched)
+
+
+tab_class <- table(predicted_class, actual_class)
+tab_class
+
+cfm <- confusionMatrix(tab_class, mode="everything")
+cfm
+
+```
+
+MACHINE LEARNING BIT AT END FROM THAT LAST LECTURE.
